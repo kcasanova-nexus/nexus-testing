@@ -16,7 +16,7 @@ nav,.brand,.actions,.end,.links{display:flex;align-items:center;gap:24px}nav,.en
 <div class="band"><div class="wrap"><b><i>01</i> Compare escenarios</b><b><i>02</i> Elija al conductor</b><b><i>03</i> Nexus gestiona los pagos</b></div></div>
 <section class="wrap" id="comparar"><div class="eyebrow dark">Simulador para propietarios</div><h2>Cuánto podría recibir por su carro?</h2><p>Elija el tipo y el año de su carro, ingrese el precio de contado y compare los plazos.</p>
 <div class="calc"><div class="fields">
-<div class="vehicle"><label>Tipo de carro<select id="tipo"><option>Hatchback</option><option>Sedán</option><option>Otro</option></select></label><label>Año<select id="year"><option>Después de 2026</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option selected>2015</option><option>2014</option><option>2013</option><option>2012 o anterior</option></select></label></div>
+<div class="vehicle"><label>Tipo de carro<select id="tipo"><option>Hatchback</option><option>Sedán</option><option>SUV</option><option>Otro</option></select></label><label>Año<select id="year"><option>Después de 2026</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option selected>2015</option><option>2014</option><option>2013</option><option>2012 o anterior</option></select></label></div>
 <label for="valor">Precio de venta al contado</label><div class="amount"><span>₡</span><input id="valor" inputmode="numeric" autocomplete="off" value="6.000.000" placeholder="Ej. 6.000.000"></div>
 <label class="duration" for="plazo">Plazo del alquiler <b id="months">36 meses</b></label>
 <input id="plazo" type="range" min="0" max="6" step="1" value="3">
@@ -126,7 +126,8 @@ function update(){
  // Martes de referencia para modelar semanas completas, sin prorrateo de la primera cuota.
  const n=weeks(months,'2026-12-15');
  const tipo=$('tipo').value,year=$('year').value;
- const manual=tipo==='Otro'||!(+year>=2013&&+year<=2026);
+ const suv=tipo==='SUV';
+ const manual=suv||tipo==='Otro'||!(+year>=2013&&+year<=2026);
  const cuota=+year>=2016?85000:80000,comision=7500;
  const total=n*(cuota-comision);
  $('basis').textContent='La proyección es orientativa. En una llamada revisamos el estado de su carro y la demanda del mercado para ajustar la propuesta.';
@@ -136,14 +137,16 @@ function update(){
  document.querySelectorAll('.ticks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===slider.value));
  $('cash').textContent=value?money(value):'—';
  $('personal').hidden=!manual;
+ $('personal').querySelector('h3').textContent=suv?'Evaluemos su SUV':'Revisemos su carro juntos';
+ $('personal').querySelector('p').textContent=suv?'Su SUV puede requerir un análisis adicional. El tamaño del motor y el perfil de los clientes interesados pueden influir en la demanda y en la cuota semanal. Escríbanos para preparar una proyección a su medida.':'Para este tipo de vehículo o año, le preparamos una proyección personalizada. Escríbanos para conversar sobre las opciones.';
  document.querySelectorAll('.nexus,.gapbox').forEach(el=>el.hidden=manual);
- $('quote').textContent=manual?'Consultar mi caso por WhatsApp':'Solicitar mi proyección por WhatsApp';
+ $('quote').textContent=suv?'Consultar por mi SUV en WhatsApp':manual?'Consultar mi caso por WhatsApp':'Solicitar mi proyección por WhatsApp';
  $('ing').textContent=value?money(total):'—';
  $('period').textContent=n+' pagos semanales completos';
  $('gaplabel').textContent=value>total?'Recibiría menos con Nexus':value===total?'Sin diferencia':'Diferencia de ganancia';
  $('dif').parentElement.classList.toggle('loss',value>total);
  $('dif').textContent=value?(total>value?'+':total<value?'−':'')+money(Math.abs(total-value)):'—';
- $('quote').href=chat('Hola, quisiera una proyección para mi carro. Tipo: '+(tipo==='Otro'?'otro vehículo':tipo)+'. Año: '+year+'.'+(value?' Mi precio de contado es '+money(value)+'.':'')+' Me interesa un plazo de '+months+' meses.');
+ $('quote').href=chat((suv?'Hola, quisiera una evaluación para mi SUV.':'Hola, quisiera una proyección para mi carro. Tipo: '+(tipo==='Otro'?'otro vehículo':tipo)+'.')+' Año: '+year+'.'+(value?' Mi precio de contado es '+money(value)+'.':'')+' Me interesa un plazo de '+months+' meses.');
 }
 $('tipo').onchange=$('year').onchange=update;
 price.oninput=()=>{const digits=s=>s.replace(/\D/g,''),left=digits(price.value.slice(0,price.selectionStart)).length,d=digits(price.value).slice(0,10);price.value=d?money(+d).slice(1):'';let i=0,k=0;while(i<price.value.length&&k<left)if(/\d/.test(price.value[i++]))k++;price.setSelectionRange(i,i);update()};
